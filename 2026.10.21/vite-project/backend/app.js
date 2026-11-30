@@ -23,7 +23,12 @@ app.get("/autok", async (_req,res) => {
 })
 
 app.post("/uj-autok", async (req,res) => {
-    const cars = req.body.cars
+    const newCars = req.body.cars
+
+    const cars = await fs.readFile("./data/cars.json")
+    const carsData = JSON.parse(fileContent)
+
+    cars.push(newCars)
 
     await fs.writeFile("./data/cars.json", JSON.stringify(cars))
 
