@@ -1,29 +1,31 @@
 import { useRef } from "react";
-import { felvesz, listaz } from "../data";
 
-export default function UjAuto({ autok, setAutok }) {
-  // const [rendszam, setRendszam] = useState("");
-  // const [evjarat, setEvjarat] = useState(2026);
-  // const [fogyasztas, setFogyasztas] = useState(0.5);
-
-  //const rendszam = useRef()
-  //const evjarat = useRef()
-  //const fogyasztas = useRef()
-
+export default function UjAuto({ onSave }) {
   const input = {
     rendszam: useRef(),
     evjarat: useRef(),
     fogyasztas: useRef()
   }
 
-  function onSave() {
-    const inputAuto = {
-        rendszam: input.rendszam.current.value,
-        evjarat: input.evjarat.current.value,
-        fogyasztas: input.fogyasztas.current.value
+  function handleSave() {
+    const rendszam = input.rendszam.current.value.trim()
+    const evjarat = input.evjarat.current.value
+    const fogyasztas = input.fogyasztas.current.value
+
+    if (!rendszam || !evjarat || !fogyasztas) {
+      alert("Minden mezőt ki kell tölteni!")
+      return
     }
-    felvesz(inputAuto);
-    setAutok(listaz());
+
+    onSave({
+      rendszam: rendszam,
+      evjarat: Number(evjarat),
+      fogyasztas: Number(fogyasztas)
+    })
+
+    input.rendszam.current.value = ""
+    input.evjarat.current.value = ""
+    input.fogyasztas.current.value = ""
   }
 
   return (
@@ -50,7 +52,7 @@ export default function UjAuto({ autok, setAutok }) {
           </tr>
           <tr>
             <td colSpan="2">
-              <button type="button" onClick={onSave}>
+              <button type="button" onClick={handleSave}>
                 Mentés
               </button>
             </td>
