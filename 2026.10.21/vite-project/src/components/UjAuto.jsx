@@ -1,64 +1,106 @@
-import { useRef } from "react";
+import { validateForm } from "../utils/validation";
 
-export default function UjAuto({ onSave }) {
-  const input = {
-    rendszam: useRef(),
-    evjarat: useRef(),
-    fogyasztas: useRef()
+export default function UjAuto({onSave}) {
+  const [values, setValues] = {
+    rendszam: "",
+    evjarat: 2026,
+    fogyasztas: 0,
+  };
+
+  const [errors, setErrors] = {};
+  const [submitted, setSubmitted] = false;
+
+  function handleChange(e) {
+    const { name, value } = e.target;
+
+    setValues((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+
+    setSubmitted(false);
+
+    if (errors[name]) {
+      setErrors((prev) => {
+        const updated = { ...prev };
+        delete updated[name];
+        return updated;
+      });
+    }
   }
 
-  function handleSave() {
-    const rendszam = input.rendszam.current.value.trim()
-    const evjarat = input.evjarat.current.value
-    const fogyasztas = input.fogyasztas.current.value
+  function handleSubmit(e) {
+    e.preventDefault();
 
-    if (!rendszam || !evjarat || !fogyasztas) {
-      alert("Minden mezőt ki kell tölteni!")
-      return
+    const validationErrors = validateForm(values);
+    setErrors(validationErrors);
+
+    const isValid = Object.keys(validationErrors).length === 0;
+
+    if (isValid) {
+      setSubmitted(true);
+      console.log("Érvényes űrlap", values);
+      setValues({ rendszam: "", evjarat: 2026, fogyasztas: 2.0 });
+      onSave({
+        rendszam: values.rendszam,
+        evjarat: Number(values.evjarat),
+        fogyasztas: Number(values.fogyasztas)
+      })
+    } else {
+      setSubmitted(false);
     }
-
-    onSave({
-      rendszam: rendszam,
-      evjarat: Number(evjarat),
-      fogyasztas: Number(fogyasztas)
-    })
-
-    input.rendszam.current.value = ""
-    input.evjarat.current.value = ""
-    input.fogyasztas.current.value = ""
   }
 
   return (
-    <form>
+    <form onSubmit={handleSubmit} noValidate>
       <table>
         <tbody>
           <tr>
             <td>Rendszám</td>
             <td>
-              <input type="text" ref={input.rendszam} placeholder="ABC-123"/>
+              <input
+                type="text"
+                value={values.rendszam}
+                placeholder="ABC-123"
+                onChange={handleChange}
+                aria-invalid={Boolean(errors.rendszam)}
+              />
             </td>
           </tr>
           <tr>
             <td>Évjárat</td>
             <td>
-              <input type="number" min="1900" ref={input.evjarat} placeholder="2026" />
+              <input
+                type="number"
+                value={values.evjarat}
+                placeholder="2026"
+                onChange={handleChange}
+                aria-invalid={errors.evjarat}
+              />
             </td>
           </tr>
           <tr>
             <td>Fogyasztás</td>
             <td>
-              <input type="number" step="0.1" min="0.1" ref={input.fogyasztas} placeholder="5.2"/>
+              <input
+                type="number"
+                step="0.1"
+                value={values.fogyasztas}
+                placeholder="2.0"
+                onChange={handleChange}
+                aria-invalid={errors.fogyasztas}
+              />
             </td>
           </tr>
           <tr>
             <td colSpan="2">
-              <button type="button" onClick={handleSave}>
-                Mentés
-              </button>
+              <button type="submit">Mentés</button>
             </td>
           </tr>
         </tbody>
       </table>
+
+      {submitted && <p>Sikeres regisztráció</p>}
     </form>
   );
 }
