@@ -20,21 +20,28 @@ function App() {
     getSaved();
   }, []);
 
-  async function handleAddCar(car) {
-    if (autok.some((c) => c.rendszam === car.rendszam)) {
+async function handleAddCar(car) {
+    const tisztitottRendszam = car.rendszam.trim().toUpperCase();
+
+    if (
+      autok.some((c) => c.rendszam.trim().toUpperCase() === tisztitottRendszam)
+    ) {
       alert("Ilyen rendszámú autó már van!");
       return;
     }
 
-    setAutok((prevCars) => [...prevCars, car]);
+    const ujAuto = { ...car, rendszam: tisztitottRendszam };
+
+    setAutok((prevCars) => [...prevCars, ujAuto]);
 
     try {
-      await addCar(car);
+      await addCar(ujAuto);
     } catch (error) {
       setAutok((prevCars) =>
-        prevCars.filter((p) => p.rendszam !== car.rendszam),
+        prevCars.filter((p) => p.rendszam !== ujAuto.rendszam)
       );
-      console.log(error);
+      console.error(error);
+      alert("Nem sikerült menteni az autót a szerverre!");
     }
   }
 
